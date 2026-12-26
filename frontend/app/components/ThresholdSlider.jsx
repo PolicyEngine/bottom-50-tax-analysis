@@ -23,15 +23,8 @@ function formatCurrency(value, opts = {}) {
  * Interactive estimator for the static revenue cost of zeroing out federal
  * income tax for everyone below the chosen AGI threshold.
  *
- * The fallback snapshot only carries the bottom-50 cutoff (~$57k for 2026)
- * and the associated revenue cost (~$75B). We interpolate between zero and
- * that anchor point assuming roughly linear growth of bottom-half tax
- * liability with the threshold — a rough but defensible approximation
- * given that effective tax rates climb gradually across the bottom half.
- *
- * In live mode (PolicyEngine microsimulation), the slider could query a
- * richer schedule, but we keep the same UX so the page behaves
- * identically.
+ * The results file supplies one point: the bottom-50 AGI cutoff and its
+ * revenue cost. The page shows this slider only when that point is present.
  */
 export function ThresholdSlider({ anchor, totalUnitsMillions }) {
   const min = 10_000;

@@ -34,11 +34,11 @@ function formatCurrency(v) {
   }).format(v);
 }
 
-function buildChartData(pe, soi) {
+function buildChartData(pe, soi, soiLabel) {
   return BUCKETS.map(({ key, label }) => ({
     group: label,
     PolicyEngine: pe[key],
-    "IRS SOI 2023": soi[key],
+    [soiLabel]: soi[key],
   }));
 }
 
@@ -48,7 +48,8 @@ function formatTrillions(dollars) {
 }
 
 export function PolicyEngineVsSOIPanel({ peDist, soi, peYear, soiYear, dataset }) {
-  const data = buildChartData(peDist, soi.income_tax);
+  const soiLabel = `IRS SOI ${soiYear}`;
+  const data = buildChartData(peDist, soi.income_tax, soiLabel);
   const soiTotal =
     soi.income_tax.total_tax_billions != null
       ? soi.income_tax.total_tax_billions * 1e9
@@ -174,12 +175,12 @@ export function PolicyEngineVsSOIPanel({ peDist, soi, peYear, soiYear, dataset }
                 }}
               />
             </Bar>
-            <Bar dataKey="IRS SOI 2023" radius={[4, 4, 0, 0]}>
+            <Bar dataKey={soiLabel} radius={[4, 4, 0, 0]}>
               {data.map((d) => (
                 <Cell key={`soi-${d.group}`} fill="var(--chart-2)" />
               ))}
               <LabelList
-                dataKey="IRS SOI 2023"
+                dataKey={soiLabel}
                 position="top"
                 formatter={(v) => `${(v * 100).toFixed(1)}%`}
                 style={{
