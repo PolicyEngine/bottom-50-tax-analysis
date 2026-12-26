@@ -7,15 +7,15 @@ Microsimulation of the federal income tax burden by income percentile, using
 
 On CNBC (May 20, 2026), Jeff Bezos referenced the often-cited statistic that
 "the bottom 50% of earners pay 3% of federal income tax." That figure comes
-from the IRS Statistics of Income (SOI) tables, summarised annually by the
+from the [IRS Statistics of Income (SOI) tables](https://www.irs.gov/statistics/soi-tax-stats-individual-statistical-tables-by-tax-rate-and-income-percentile), summarised annually by the
 [Tax Foundation](https://taxfoundation.org/data/all/federal/latest-federal-income-tax-data-2025/).
 
 The headline is accurate as far as it goes, but it is also incomplete:
 
 - It covers **only the individual income tax**, not payroll (FICA) taxes,
   which fall most heavily on low- and middle-income workers.
-- The "bottom 50%" is a moving target — the AGI cutoff was about
-  \$50,339 for tax year 2022 and roughly \$54,000 for 2023; this repo
+- The "bottom 50%" is a moving target — the AGI cutoff was
+  \$50,339 for tax year 2022 and \$53,801 for 2023; this repo
   projects the cutoff forward to 2026 with PolicyEngine-US on the
   certified microcosm dataset.
 - Zeroing-out federal income tax for the bottom 50% is sometimes floated as
@@ -49,8 +49,8 @@ uv run bottom50-generate --live     # emit data/results.json (live microsim)
 `--live` runs the PolicyEngine-US microsimulation on the certified
 microcosm dataset (the first run downloads and SHA-verifies the release
 artifact from the public `policyengine/populace-us` Hugging Face dataset
-repo). Without it, the CLI uses bundled Tax Foundation / IRS SOI 2023
-fallback numbers so the frontend can build in CI without microdata access.
+repo). Without it, the CLI uses bundled IRS SOI income tax figures for tax
+year 2023, without payroll tax, so the frontend can build in CI without microdata access.
 
 ### Run the frontend
 
@@ -146,10 +146,10 @@ boundaries — so it unit-tests against hand-computed populations
   Distributionally, the release calibrates national totals (its
   national SOI surface has AGI-bracket splits only for taxable
   interest), so the share of tax by AGI percentile is an emergent
-  outcome, not a target. At 2026 it lands close to SOI 2023 through
-  most of the distribution — bottom-50 share 2.4% vs 3.0%, top-25
-  within ~1pp, top-10 within ~1.4pp, top-5 within ~3.5pp — while the
-  top-1% share (28.4%) still reads well below SOI's 40.4%. Keep that
+  outcome, not a target. At 2026 it lands close to SOI's tax year 2023 through
+  most of the distribution — bottom-50 share 2.4% vs 3.3%, top-25 within ~1.9pp,
+  top-10 within ~0.1pp, top-5 within ~2.1pp — while the top-1% share (28.4%)
+  still reads well below SOI's 38.4%. Keep that
   gap in mind for statements about the very top (the years and law also
   differ, 2026 vs 2023). The top tail is at least populated now: max
   AGI in the certified release is ~$14.9M at 2026, versus the ~$3.3M

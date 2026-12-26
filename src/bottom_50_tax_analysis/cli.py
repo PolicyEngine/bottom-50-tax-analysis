@@ -6,7 +6,7 @@ Usage::
     bottom50-generate --live --output data/results.json
 
 The ``--live`` flag runs the PolicyEngine-US microsimulation. Without it the
-CLI emits the Tax Foundation fallback snapshot so the frontend can build in
+CLI emits the IRS SOI income tax fallback snapshot so the frontend can build in
 CI without microdata access.
 """
 
@@ -22,22 +22,16 @@ from typing import Any
 from . import __version__, fallback, reforms, shares
 
 
-def _build_fallback_payload(threshold: float, year: int) -> dict[str, Any]:
+def _build_fallback_payload() -> dict[str, Any]:
     snap = fallback.tax_foundation_snapshot()
     return {
         "mode": "fallback",
         "version": __version__,
         "snapshot_version": fallback.snapshot_version,
         "generated_at": datetime.now(UTC).isoformat(),
-        "year": year,
+        "year": snap["tax_year"],
         "source": snap["source"],
         "income_tax": snap["income_tax"],
-        "income_plus_payroll": snap["income_plus_payroll"],
-        "zero_below_bottom_50": snap["zero_below_bottom_50"],
-        "reform_description": reforms.describe(
-            threshold=snap["zero_below_bottom_50"]["threshold"],
-            year=year,
-        ),
     }
 
 
@@ -79,7 +73,7 @@ def _build_live_payload(
         weight=data["weight"],
         threshold=threshold,
     )
-    # Always carry the Tax Foundation / IRS SOI 2023 snapshot alongside the
+    # Always carry the IRS SOI income tax snapshot alongside the
     # live PolicyEngine numbers so the frontend can show a PE-vs-SOI panel.
     snap = fallback.tax_foundation_snapshot()
     return {
@@ -108,14 +102,7 @@ def _build_live_payload(
             "average_tax_cut_dollars": affected["average_tax_cut"],
         },
         "reform_description": reforms.describe(threshold=threshold, year=year),
-        "tax_foundation_2023": {
-            "tax_year": snap["tax_year"],
-            "source": snap["source"],
-            "snapshot_version": snap["snapshot_version"],
-            "income_tax": snap["income_tax"],
-            "income_plus_payroll": snap["income_plus_payroll"],
-            "zero_below_bottom_50": snap["zero_below_bottom_50"],
-        },
+        "tax_foundation_2023": snap,
     }
 
 
@@ -129,7 +116,7 @@ def build_payload(
     """Build the JSON payload — exposed for testing."""
     if live:
         return _build_live_payload(year=year, filers_only=filers_only, dataset=dataset)
-    return _build_fallback_payload(threshold=57_000, year=year)
+    return _build_fallback_payload()
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -154,7 +141,7 @@ def main(argv: list[str] | None = None) -> int:
         "--year",
         type=int,
         default=2026,
-        help="Calendar year to simulate.",
+        help="Calendar year to simulate with --live.",
     )
     parser.add_argument(
         "--include-non-filers",

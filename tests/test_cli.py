@@ -21,7 +21,10 @@ def test_cli_emits_valid_json_in_fallback_mode(tmp_path):
     payload = json.loads(out.read_text())
     assert payload["mode"] == "fallback"
     assert "income_tax" in payload
-    assert "income_plus_payroll" in payload
+    assert payload["year"] == 2023
+    assert "income_plus_payroll" not in payload
+    assert "zero_below_bottom_50" not in payload
+    assert "reform_description" not in payload
     assert payload["income_tax"]["bottom_50_share"] > 0
 
 
@@ -72,7 +75,11 @@ def test_build_payload_live_carries_tax_foundation_snapshot(monkeypatch):
     assert "tax_foundation_2023" in payload
     assert "income_tax" in payload["tax_foundation_2023"]
     assert payload["tax_foundation_2023"]["tax_year"] == 2023
-    assert payload["tax_foundation_2023"]["income_tax"]["bottom_50_share"] == 0.03
+    assert payload["tax_foundation_2023"]["income_tax"]["bottom_50_share"] == 0.032601
+    assert (
+        payload["income_plus_payroll"]["bottom_50_share"]
+        > payload["income_tax"]["bottom_50_share"]
+    )
     # Gross PE income tax must be non-negative for the bottom 50% even when
     # net (refundable-credit-inclusive) values are negative.
     assert payload["income_tax"]["bottom_50_share"] >= 0

@@ -9,15 +9,15 @@ import { ThresholdSlider } from "./components/ThresholdSlider";
 import { Toggle } from "./components/Toggle";
 
 function buildTaxOptions(data) {
-  const opts = [
-    { label: "Income tax (gross)", value: "income_tax" },
-    { label: "Income + payroll", value: "income_plus_payroll" },
-  ];
+  const opts = [{ label: "Income tax (gross)", value: "income_tax" }];
   if (data.income_tax_net) {
-    opts.splice(1, 0, {
+    opts.push({
       label: "Income tax (net of refundable credits)",
       value: "income_tax_net",
     });
+  }
+  if (data.income_plus_payroll) {
+    opts.push({ label: "Income + payroll", value: "income_plus_payroll" });
   }
   return opts;
 }
@@ -91,48 +91,52 @@ export default function Home() {
           <ShareChart distribution={distribution} />
         </section>
 
-        <section className="mb-12 grid md:grid-cols-2 gap-6">
-          <div>
+        {data.zero_below_bottom_50 && (
+          <section className="mb-12 grid md:grid-cols-2 gap-6">
+            <div>
+              <h2
+                className="text-2xl font-semibold mb-2"
+                style={{ color: "var(--foreground)" }}
+              >
+                What if we zero out federal income tax for the bottom 50%?
+              </h2>
+              <p
+                className="text-sm"
+                style={{ color: "var(--muted-foreground)" }}
+              >
+                A static estimate of the revenue cost of forgiving federal
+                income tax for every tax unit below a given AGI threshold.
+                Drag the slider to explore other thresholds. Behavioural
+                responses and interactions with refundable credits are not
+                modelled.
+              </p>
+            </div>
+            <ThresholdSlider
+              anchor={data.zero_below_bottom_50}
+              totalUnitsMillions={
+                data.income_tax?.total_weight
+                  ? data.income_tax.total_weight / 1e6
+                  : null
+              }
+            />
+          </section>
+        )}
+
+        {data.income_plus_payroll && (
+          <section className="mb-12">
             <h2
-              className="text-2xl font-semibold mb-2"
+              className="text-2xl font-semibold mb-4"
               style={{ color: "var(--foreground)" }}
             >
-              What if we zero out federal income tax for the bottom 50%?
+              Income tax vs income + payroll tax: side by side
             </h2>
-            <p
-              className="text-sm"
-              style={{ color: "var(--muted-foreground)" }}
-            >
-              A static estimate of the revenue cost of forgiving federal
-              income tax for every tax unit below a given AGI threshold.
-              Drag the slider to explore other thresholds. Behavioural
-              responses and interactions with refundable credits are not
-              modelled.
-            </p>
-          </div>
-          <ThresholdSlider
-            anchor={data.zero_below_bottom_50}
-            totalUnitsMillions={
-              data.income_tax?.total_weight
-                ? data.income_tax.total_weight / 1e6
-                : null
-            }
-          />
-        </section>
-
-        <section className="mb-12">
-          <h2
-            className="text-2xl font-semibold mb-4"
-            style={{ color: "var(--foreground)" }}
-          >
-            Income tax vs income + payroll tax: side by side
-          </h2>
-          <ComparisonTable
-            incomeDist={data.income_tax}
-            incomePlusPayroll={data.income_plus_payroll}
-            source={data.source}
-          />
-        </section>
+            <ComparisonTable
+              incomeDist={data.income_tax}
+              incomePlusPayroll={data.income_plus_payroll}
+              source={data.source}
+            />
+          </section>
+        )}
 
         {data.tax_foundation_2023 && (
           <section className="mb-12">
@@ -173,7 +177,7 @@ export default function Home() {
               Data mode: <strong>{data.mode}</strong> (
               {data.mode === "live"
                 ? "live PolicyEngine-US microsimulation"
-                : "Tax Foundation / IRS SOI fallback snapshot — install with [sim] extras and pass --live to regenerate"}
+                : `IRS SOI fallback snapshot for tax year ${data.year} — install with [sim] extras and pass --live to regenerate`}
               ).
             </li>
             {data.dataset && (
@@ -210,7 +214,7 @@ export default function Home() {
               The bottom-50 AGI cutoff is taken directly from the
               distribution. For the live path, it comes from the
               microsimulation dataset named above; for the fallback path,
-              from IRS SOI 2023.
+              from the IRS SOI tables.
             </li>
             {data.population_scope && (
               <li>
@@ -287,10 +291,16 @@ export default function Home() {
             Source on GitHub
           </a>
           <a
+            href="https://www.irs.gov/statistics/soi-tax-stats-individual-statistical-tables-by-tax-rate-and-income-percentile"
+            style={{ color: "var(--primary)" }}
+          >
+            IRS tax shares by income percentile
+          </a>
+          <a
             href="https://taxfoundation.org/data/all/federal/latest-federal-income-tax-data-2025/"
             style={{ color: "var(--primary)" }}
           >
-            Tax Foundation summary
+            Tax Foundation summary (tax year 2022)
           </a>
         </footer>
       </div>
